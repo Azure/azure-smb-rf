@@ -7,6 +7,7 @@ on:
       - "management-console/**"
       - ".github/workflows/management-console.yml"
       - "NuGet.config"
+      - "scripts/audit-npm.sh"
   pull_request:
   workflow_dispatch:
 
@@ -32,17 +33,17 @@ jobs:
           github_token: ${{ github.token }}
 
       - name: Setup Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "24"
           cache: npm
           cache-dependency-path: management-console/web/package-lock.json
 
       - name: Install without lifecycle scripts
-        run: npm ci --ignore-scripts
+        run: npm ci --ignore-scripts --no-audit
 
       - name: Audit vulnerabilities
-        run: npm audit --audit-level=low
+        run: bash ../../scripts/audit-npm.sh
 
   web-build:
     name: Web production build
@@ -56,14 +57,14 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "24"
           cache: npm
           cache-dependency-path: management-console/web/package-lock.json
 
       - name: Install dependencies
-        run: npm ci
+        run: npm ci --no-audit
 
       - name: Build
         run: npm run build
