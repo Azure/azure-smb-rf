@@ -195,6 +195,15 @@ pwsh ./management-console/runlocal.ps1
 See `management-console/README.md` for permissions, architecture, environment
 variables, and deployment instructions.
 
+### Code Scanning
+
+The [CodeQL workflow](.github/workflows/codeql.yml) scans C#, JavaScript and
+TypeScript, and GitHub Actions workflows on pull requests to `main`, pushes to
+`main`, and weekly. The C# scan builds the API using .NET 10 and a locked NuGet
+restore from the configured CFS feed. Review scan results under **Security and quality >
+Code scanning**. This workflow is CodeQL's advanced setup; do not enable
+default setup alongside it.
+
 ### Azure Deployment Tests
 
 The scripts in `scripts/` exercise all deployment scenarios against a real
