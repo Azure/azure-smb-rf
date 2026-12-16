@@ -88,7 +88,11 @@ npm lockfile download URLs also use CFS. Keep package versions and
 integrity hashes when changing only the registry. There are no package-source
 credentials or public-registry fallbacks: restoration fails closed if CFS is
 unavailable. `npm audit signatures` is not used because npm cannot verify
-packages installed from the CFS proxy; `npm audit` is the supply-chain gate.
+packages installed from the CFS proxy; `npm audit --package-lock-only` is the
+supply-chain gate. CI validates each install against the lockfile with `npm ci`
+and audits that lockfile before running dependency lifecycle scripts.
+[The CI audit script](scripts/audit-npm.sh) retries only HTTP 429 responses and
+still fails if the registry remains unavailable or reports vulnerabilities.
 
 ## Branches and Commits
 
@@ -151,12 +155,17 @@ committed `terraform.tfvars.example` is the safe example configuration.
 From the repository root:
 
 ```bash
-npm ci --prefix site
-npm audit --audit-level=low --prefix site
+npm ci --ignore-scripts --no-audit --prefix site
+npm audit --package-lock-only --audit-level=low --prefix site
+npm rebuild --prefix site
 npm run build --prefix site
 ```
 
 The build validates the Astro Starlight site and its internal links.
+The site overrides SVGO's `css-what` dependency to use the patched 8.x release
+for CVE-2026-141399, CVE-2026-141400, and CVE-2026-141401. Remove the scoped
+override once SVGO and its selector engine resolve a patched version on their
+own. After changing it, run the audit and build above.
 
 ### Management Console
 
@@ -165,8 +174,9 @@ From the repository root:
 ```bash
 dotnet restore management-console/api/ManagementConsole.Api.csproj --locked-mode
 dotnet build management-console/api/ManagementConsole.Api.csproj --no-restore
-npm ci --prefix management-console/web
-npm audit --audit-level=low --prefix management-console/web
+npm ci --ignore-scripts --no-audit --prefix management-console/web
+npm audit --package-lock-only --audit-level=low --prefix management-console/web
+npm ci --no-audit --prefix management-console/web
 npm run build --prefix management-console/web
 ```
 
